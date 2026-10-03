@@ -1,12 +1,7 @@
-"""Fly-in: route drones from the start zone to the end zone."""
+from src.parser import Zone, Connection
 
-import sys
-
-
-def main() -> None:
-    """Start the Fly-in program."""
-    print("Arguments:", sys.argv[1:])
-
-
-if __name__ == "__main__":
-    main()
+a = Zone("roof1", 3, 4)
+b = Zone("roof2", 6, 2)
+link = Connection(a, b)
+print(link.max_link_capacity)
+print(link.zone1.name)
