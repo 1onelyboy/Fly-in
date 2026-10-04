@@ -12,4 +12,8 @@ link = Connection(a, b)
 
 parser = MapParser(sys.argv[1])
 
-print(parser.read_map())
+parser.read_map()
+print (parser.nb_drones)
+print(parser.start.name)
+print(parser.end.name)
+print(parser.zones["end_hub"])

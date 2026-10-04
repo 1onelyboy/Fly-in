@@ -2,6 +2,10 @@
 class MapParser():
     def __init__(self, file_path):
         self.file_path = file_path
+        self.nb_drones = None
+        self.zones = {}
+        self.start = None
+        self.end = None
     
     def read_map(self):
         try:
@@ -13,13 +17,41 @@ class MapParser():
                     key, _, value = line.partition(":")
                     key = key.strip()
                     value = value.strip()
-                    print(f"key --> {key} | value --> {value}")
-                
+                    if key == "nb_drones":
+                        self.nb_drones = int(value)
+                    elif key in ["hub", "start_hub", "end_hub"]:
+                        zone = self.parse_zone(value)
+                        self.zones[zone.name] = zone
+                        if key == "start_hub":
+                            self.start = zone
+                        elif key == "end_hub":
+                            self.end = zone
         except Exception as e:
             print(f"Error: {e}")
+    
+
+    def parse_settings(self, settings):
+        options = {}
+        settings = settings.rstrip("]")
+        for p in settings.split():
+            k, _, v = p.partition("=")
+            options[k] = v
+        return options
+
+    def parse_zone(self, value):
+        main, _, settings = value.partition("[")
+        name, x, y = main.split()
+        options = self.parse_settings(settings)
+
+        return Zone(name,
+                    int(x),
+                    int(y),
+                    options.get("zone", "normal"),
+                    options.get("color", None),
+                    int(options.get("max_drones", 1)))
 
 class Zone():
-    def __init__ (self,name, x, y, zone_type="normal", color=None, max_drones=1):
+    def __init__ (self, name, x, y, zone_type="normal", color=None, max_drones=1):
         self.name = name
         self.x = x
         self.y = y
