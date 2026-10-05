@@ -16,4 +16,5 @@ parser.read_map()
 print (parser.nb_drones)
 print(parser.start.name)
 print(parser.end.name)
-print(parser.zones["end_hub"])
+print(parser.zones["goal"])
+

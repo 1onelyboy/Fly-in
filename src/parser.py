@@ -1,3 +1,18 @@
+class Zone():
+    def __init__ (self, name, x, y, zone_type="normal", color=None, max_drones=1):
+        self.name = name
+        self.x = x
+        self.y = y
+        self.zone_type = zone_type
+        self.color = color
+        self.max_drones = max_drones
+
+
+class Connection():
+    def __init__(self, zone1, zone2, max_link_capacity=1):
+        self.zone1 = zone1
+        self.zone2 = zone2
+        self.max_link_capacity = max_link_capacity
 
 class MapParser():
     def __init__(self, file_path):
@@ -6,6 +21,7 @@ class MapParser():
         self.zones = {}
         self.start = None
         self.end = None
+        self.connections = []
     
     def read_map(self):
         try:
@@ -26,6 +42,9 @@ class MapParser():
                             self.start = zone
                         elif key == "end_hub":
                             self.end = zone
+                        elif key == "connection":
+                            connection = self.parse_connection(value)
+                            self.connections.append(connection)
         except Exception as e:
             print(f"Error: {e}")
     
@@ -50,18 +69,11 @@ class MapParser():
                     options.get("color", None),
                     int(options.get("max_drones", 1)))
 
-class Zone():
-    def __init__ (self, name, x, y, zone_type="normal", color=None, max_drones=1):
-        self.name = name
-        self.x = x
-        self.y = y
-        self.zone_type = zone_type
-        self.color = color
-        self.max_drones = max_drones
-
-
-class Connection():
-    def __init__(self, zone1, zone2, max_link_capacity=1):
-        self.zone1 = zone1
-        self.zone2 = zone2
-        self.max_link_capacity = max_link_capacity
+    def parse_connection(self, value):
+        main, _, settings = value.partition("[")
+        name1, _, name2 = main.strip().partition("-")
+        options = self.parse_settings(settings)
+        zone1 = self.zones[name1]
+        zone2 = self.zones[name2]
+        capacity = int(options.get("max_link_capacity", 1))
+        return Connection(zone1, zone2, capacity)
