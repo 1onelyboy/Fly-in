@@ -1,3 +1,7 @@
+class ParseError(Exception):
+    pass
+
+
 class Zone():
     def __init__ (self, name, x, y, zone_type="normal", color=None, max_drones=1):
         self.name = name
@@ -17,6 +21,7 @@ class Connection():
 class MapParser():
     def __init__(self, file_path):
         self.file_path = file_path
+        self.line_number = 0
         self.nb_drones = None
         self.zones = {}
         self.start = None
@@ -24,29 +29,30 @@ class MapParser():
         self.connections = []
     
     def read_map(self):
-        try:
-            with open(self.file_path) as f:
-                for line in f:
-                    line = line.strip()
-                    if not line or line.startswith("#"):
-                        continue
-                    key, _, value = line.partition(":")
-                    key = key.strip()
-                    value = value.strip()
-                    if key == "nb_drones":
-                        self.nb_drones = int(value)
-                    elif key in ["hub", "start_hub", "end_hub"]:
-                        zone = self.parse_zone(value)
-                        self.zones[zone.name] = zone
-                        if key == "start_hub":
-                            self.start = zone
-                        elif key == "end_hub":
-                            self.end = zone
-                        elif key == "connection":
-                            connection = self.parse_connection(value)
-                            self.connections.append(connection)
-        except Exception as e:
-            print(f"Error: {e}")
+
+        with open(self.file_path) as f:
+            for nb ,line in enumerate(f, start=1):
+                line = line.strip()
+                if not line or line.startswith("#"):
+                    continue
+                key, _, value = line.partition(":")
+                key = key.strip()
+                value = value.strip()
+                if key == "nb_drones":
+                    self.nb_drones = int(value)
+                elif key in ["hub", "start_hub", "end_hub"]:
+                    zone = self.parse_zone(value)
+                    self.zones[zone.name] = zone
+                    if key == "start_hub":
+                        self.start = zone
+                    elif key == "end_hub":
+                        self.end = zone
+                elif key == "connection":
+                    connection = self.parse_connection(value)
+                    self.connections.append(connection)
+                else:
+                    raise ParseError(f"Line {nb}: unknown key: {key}")
+
     
 
     def parse_settings(self, settings):
@@ -73,7 +79,13 @@ class MapParser():
         main, _, settings = value.partition("[")
         name1, _, name2 = main.strip().partition("-")
         options = self.parse_settings(settings)
+        if name1 not in self.zones:
+            raise ParseError(f"Line {self.line_number}: unknown zone: {name1}")
+        elif name2 not in self.zones:
+            raise ParseError(f"Line {self.line_number}: unknown zone: {name2}")
         zone1 = self.zones[name1]
         zone2 = self.zones[name2]
         capacity = int(options.get("max_link_capacity", 1))
         return Connection(zone1, zone2, capacity)
+
+

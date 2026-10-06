@@ -1,0 +1,5 @@
+nb_drones: 1
+start_hub: a 0 x
+end_hub: b 1 0
+hubb: c 2 0
+connection: a-b
