@@ -3,7 +3,8 @@ class ParseError(Exception):
 
 
 class Zone():
-    def __init__ (self, name, x, y, zone_type="normal", color=None, max_drones=1):
+    def __init__(self, name, x, y, zone_type="normal",
+                 color=None, max_drones=1):
         self.name = name
         self.x = x
         self.y = y
@@ -18,6 +19,7 @@ class Connection():
         self.zone2 = zone2
         self.max_link_capacity = max_link_capacity
 
+
 class MapParser():
     def __init__(self, file_path):
         self.file_path = file_path
@@ -28,15 +30,13 @@ class MapParser():
         self.end = None
         self.connections = []
 
-
     def error(self, message):
         raise ParseError(f"Line {self.line_number}: {message}")
-
 
     def read_map(self):
 
         with open(self.file_path) as f:
-            for nb ,line in enumerate(f, start=1):
+            for nb, line in enumerate(f, start=1):
                 self.line_number = nb
                 line = line.strip()
                 if not line or line.startswith("#"):
@@ -55,18 +55,18 @@ class MapParser():
                     self.zones[zone.name] = zone
                     if key == "start_hub":
                         if self.start is not None:
-                            self.error(f"only one start_hub is allowed")
+                            self.error("only one start_hub is allowed")
                         self.start = zone
                     elif key == "end_hub":
                         if self.end is not None:
-                            self.error(f"only one end_hub is allowed")
+                            self.error("only one end_hub is allowed")
                         self.end = zone
                 elif key == "connection":
                     connection = self.parse_connection(value)
                     self.connections.append(connection)
                 else:
                     self.error(f"unknown key: {key}")
-                
+
         if self.nb_drones is None:
             raise ParseError("the map file is empty")
         if self.start is None:
@@ -74,7 +74,6 @@ class MapParser():
         if self.end is None:
             raise ParseError("the map has no end_hub")
 
-    
     def cut_metadata(self, value):
         main, bracket, settings = value.partition("[")
         if "]" in main:
@@ -86,7 +85,6 @@ class MapParser():
             if "[" in settings or "]" in settings:
                 self.error("only one [...] block is allowed")
         return main, settings
-
 
     def parse_settings(self, settings, allowed):
         options = {}
@@ -109,7 +107,7 @@ class MapParser():
             self.error(f"a zone line needs '<name> <x> <y>', got '{value}'")
         name, x, y = parts
         if "-" in name:
-            self.error (f"zone name '{name}' must not contain '-'")
+            self.error(f"zone name '{name}' must not contain '-'")
         if name in self.zones:
             self.error(f"zone name '{name}' is defined twice")
         options = self.parse_settings(
@@ -117,7 +115,7 @@ class MapParser():
         zone_type = options.get("zone", "normal")
         if zone_type not in ["normal", "blocked", "restricted", "priority"]:
             self.error(f"unknown zone type '{zone_type}' "
-                            "(use normal, blocked, restricted or priority)")
+                       "(use normal, blocked, restricted or priority)")
 
         if key == "hub":
             max_drones = self.to_positive_int(
@@ -161,7 +159,7 @@ class MapParser():
             return int(value)
         except ValueError:
             self.error(f"{name} must be an integer, got '{value}'")
-        
+
     def to_positive_int(self, value, name):
         number = self.to_int(value, name)
         if number <= 0:
