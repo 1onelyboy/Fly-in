@@ -44,10 +44,14 @@ class MapParser():
                 key, _, value = line.partition(":")
                 key = key.strip()
                 value = value.strip()
+                if key != "nb_drones" and self.nb_drones is None:
+                    self.error("the first line must be 'nb_drones: <number>'")
                 if key == "nb_drones":
+                    if self.nb_drones is not None:
+                        self.error("nb_drones is defined twice")
                     self.nb_drones = self.to_positive_int(value, "nb_drones")
                 elif key in ["hub", "start_hub", "end_hub"]:
-                    zone = self.parse_zone(value)
+                    zone = self.parse_zone(value, key)
                     self.zones[zone.name] = zone
                     if key == "start_hub":
                         if self.start is not None:
@@ -62,6 +66,13 @@ class MapParser():
                     self.connections.append(connection)
                 else:
                     self.error(f"unknown key: {key}")
+                
+        if self.nb_drones is None:
+            raise ParseError("the map file is empty")
+        if self.start is None:
+            raise ParseError("the map has no start_hub")
+        if self.end is None:
+            raise ParseError("the map has no end_hub")
 
     
     def cut_metadata(self, value):
@@ -91,7 +102,7 @@ class MapParser():
             options[key] = value
         return options
 
-    def parse_zone(self, value):
+    def parse_zone(self, value, key):
         main, settings = self.cut_metadata(value)
         parts = main.split()
         if len(parts) != 3:
@@ -108,13 +119,17 @@ class MapParser():
             self.error(f"unknown zone type '{zone_type}' "
                             "(use normal, blocked, restricted or priority)")
 
+        if key == "hub":
+            max_drones = self.to_positive_int(
+                options.get("max_drones", 1), "max_drones")
+        else:
+            max_drones = self.nb_drones
         return Zone(name,
                     self.to_int(x, "x"),
                     self.to_int(y, "y"),
                     zone_type,
                     options.get("color", None),
-                    self.to_positive_int(options.get("max_drones", 1),
-                                         "max_drones"))
+                    max_drones)
 
     def parse_connection(self, value):
         main, settings = self.cut_metadata(value)

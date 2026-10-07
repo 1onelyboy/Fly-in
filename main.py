@@ -3,7 +3,9 @@ import sys
 from src.parser import MapParser, ParseError, Zone, Connection
 from pathlib import Path
 
-
+if len(sys.argv) != 2:
+    print("Usage: python3 main.py <map_file>")
+    sys.exit(1)
 parser = MapParser(sys.argv[1])
 
 try:

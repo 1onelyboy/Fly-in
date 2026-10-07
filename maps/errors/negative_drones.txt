@@ -1,7 +1,9 @@
 # comment
+
 nb_drones: 5
+hub: first 0 2
 start_hub: start 0 1
-end_hub: goal 3 0 [zone=fast]
+end_hub: goal 3 0 [zone=normal]
 hub: mid 2 0
 
 connection: start-mid 
