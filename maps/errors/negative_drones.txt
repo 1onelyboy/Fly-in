@@ -1,5 +1,8 @@
 # comment
-nb_drones: -3
-start_hub: a 0 0
-end_hub: goal 3 0
-connection: a-goal
+nb_drones: 5
+start_hub: start 0 1
+end_hub: goal 3 0 [zone=fast]
+hub: mid 2 0
+
+connection: start-mid 
+

@@ -16,7 +16,7 @@ hub: trap_loop2 4 2 [zone=restricted color=orange]
 hub: bottleneck 5 1 [color=yellow max_drones=2]
 hub: final_stretch1 6 0 [zone=priority color=cyan]
 hub: final_stretch2 6 1 [zone=priority color=cyan]
-hub: final_stretch3 6 2 [ color=cyan]
+hub: final_stret-ch3 6 2 [ color=cyan]
 end_hub: goal 7 1 [color=green]
 
 
@@ -28,6 +28,8 @@ connection: maze_b1-maze_b2
 connection: maze_b2-maze_c2
 connection: maze_c2-maze_a2 hfiuh
 connection: maze_c2-bottleneck
+connection: a-b
+connection: b-a
 
 # Dead end traps
 connection: start-dead_end1 [max_link_capacity=2]
@@ -51,3 +53,4 @@ connection: bottleneck-final_stretch3
 connection: final_stretch1-goal
 connection: final_stretch2-goal
 connection: final_stretch3-goal
+
