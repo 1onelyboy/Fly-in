@@ -31,7 +31,7 @@ class MapParser():
         self.connections = []
 
     def error(self, message):
-        raise ParseError(f"Line {self.line_number}: {message}")
+        raise ParseError(f"Error on line {self.line_number}: {message}")
 
     def read_map(self):
 
@@ -65,14 +65,15 @@ class MapParser():
                     connection = self.parse_connection(value)
                     self.connections.append(connection)
                 else:
-                    self.error(f"unknown key: {key}")
+                    self.error(f"unknown key '{key}' (use nb_drones, hub, "
+                               "start_hub, end_hub or connection)")
 
         if self.nb_drones is None:
-            raise ParseError("the map file is empty")
+            raise ParseError("Error: the map file is empty")
         if self.start is None:
-            raise ParseError("the map has no start_hub")
+            raise ParseError("Error: the map has no start_hub")
         if self.end is None:
-            raise ParseError("the map has no end_hub")
+            raise ParseError("Error: the map has no end_hub")
 
     def cut_metadata(self, value):
         main, bracket, settings = value.partition("[")
@@ -139,9 +140,9 @@ class MapParser():
                        f"'<zone1>-<zone2> [metadata]', got '{link}'")
         options = self.parse_settings(settings, ["max_link_capacity"])
         if name1 not in self.zones:
-            self.error(f"unknown zone: {name1}")
+            self.error(f"unknown zone '{name1}'")
         if name2 not in self.zones:
-            self.error(f"unknown zone: {name2}")
+            self.error(f"unknown zone '{name2}'")
         if name1 == name2:
             self.error(f"zone '{name1}' cannot connect to itself")
         for connection in self.connections:

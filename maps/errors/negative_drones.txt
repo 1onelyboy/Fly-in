@@ -1,6 +1,6 @@
 # comment
 
-nb_drones: 5
+nb_d#rones: 5
 hub: first 0 2
 start_hub: start 0 1
 end_hub: goal 3 0 [zone=normal]
