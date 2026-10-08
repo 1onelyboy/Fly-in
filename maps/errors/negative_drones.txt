@@ -1,10 +1,11 @@
 # comment
 
-nb_d#rones: 5
+nb_drones: 5
 hub: first 0 2
 start_hub: start 0 1
-end_hub: goal 3 0 [zone=normal]
+end_hub: goal 3 0 [metadata=2]
 hub: mid 2 0
 
-connection: start-mid 
+connection: start-mid
+connection: mid-start
 

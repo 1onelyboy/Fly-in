@@ -11,6 +11,7 @@ class Zone():
         self.zone_type = zone_type
         self.color = color
         self.max_drones = max_drones
+        self.links = []
 
 
 class Connection():
@@ -18,6 +19,8 @@ class Connection():
         self.zone1 = zone1
         self.zone2 = zone2
         self.max_link_capacity = max_link_capacity
+        zone1.links.append((zone2, self))
+        zone2.links.append((zone1, self))
 
 
 class MapParser():
