@@ -13,34 +13,44 @@ class Pathfinder():
         return 1
 
     def shortest_path(self):
-        best = {self.start.name: (0, 0)}
-        came_from = {}
-        done = set()
-        queue = [((0, 0), self.start.name)]
+        # 1. The table: every zone starts at infinity, start at 0
+        distance = {}
+        previous = {}
+        for name in self.zones:
+            distance[name] = float("inf")
+            previous[name] = None
+        distance[self.start.name] = 0
+        visited = set()
+        queue = [(0, self.start.name)]
+
         while queue:
-            cost, name = heapq.heappop(queue)
-            if name in done:
+            # 2. Take the smallest from the to-do list
+            _, current = heapq.heappop(queue)
+            if current in visited:
                 continue
-            done.add(name)
-            if name == self.end.name:
-                return self.rebuild_path(came_from)
-            turns, not_priority = cost
-            for neighbor, connection in self.zones[name].links:
+            # 3. We reached the goal: done
+            if current == self.end.name:
+                return self.rebuild_path(previous)
+            # 4. Cross it out
+            visited.add(current)
+            # 5. Update its unvisited neighbors
+            for neighbor, connection in self.zones[current].links:
+                if neighbor.name in visited:
+                    continue
                 if neighbor.zone_type == "blocked":
                     continue
-                penalty = 0 if neighbor.zone_type == "priority" else 1
-                new_cost = (turns + self.move_cost(neighbor),
-                            not_priority + penalty)
-                if neighbor.name in best and best[neighbor.name] <= new_cost:
-                    continue
-                best[neighbor.name] = new_cost
-                came_from[neighbor.name] = name
-                heapq.heappush(queue, (new_cost, neighbor.name))
+                new_distance = distance[current] + self.move_cost(neighbor)
+                if new_distance < distance[neighbor.name]:
+                    distance[neighbor.name] = new_distance
+                    previous[neighbor.name] = current
+                    heapq.heappush(queue, (new_distance, neighbor.name))
+        # 6. The to-do list is empty: the goal can't be reached
         return None
 
-    def rebuild_path(self, came_from):
+    def rebuild_path(self, previous):
+        # 7. Follow "previous" back from the goal, then reverse
         path = [self.end]
-        while path[-1].name != self.start.name:
-            path.append(self.zones[came_from[path[-1].name]])
+        while previous[path[-1].name] is not None:
+            path.append(self.zones[previous[path[-1].name]])
         path.reverse()
         return path
