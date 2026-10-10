@@ -1,3 +1,6 @@
+# start --2--> slow_path1 --1--> slow_path2 --1--\
+                                                # > merge_point --1--> goal
+# start --1--> fast_junction --1--> fast_path --1/
 """Find the shortest path for one drone with Dijkstra's algorithm."""
 
 import heapq
@@ -22,7 +25,7 @@ class Pathfinder():
         self.start = parser.start
         self.end = parser.end
 
-    def move_cost(self, zone):
+    def get_move_turns(self, zone):
         """Return how many turns it takes to enter a zone.
 
         Args:
@@ -47,30 +50,30 @@ class Pathfinder():
             zone cannot be reached.
         """
         distance = {}
-        previous = {}
+        came_from = {}
         for name in self.zones:
             distance[name] = float("inf")
-            previous[name] = None
+            came_from[name] = None
         distance[self.start.name] = 0
-        visited = set()
+        processed = set()
         queue = [(0, self.start.name)]
 
         while queue:
             _, current_zone = heapq.heappop(queue)
             if current_zone == self.end.name:
-                return self.rebuild_path(previous)
-            visited.add(current_zone)
+                return self.rebuild_path(came_from)
+            processed.add(current_zone)
             for neighbor, connection in self.zones[current_zone].links:
                 if neighbor.zone_type == "blocked":
                     continue
-                if neighbor.name in visited:
+                if neighbor.name in processed:
                     continue
-                cost = self.move_cost(neighbor)
-                new_distance = distance[current_zone] + cost
-                if new_distance < distance[neighbor.name]:
-                    distance[neighbor.name] = new_distance
-                    previous[neighbor.name] = current_zone
-                    heapq.heappush(queue, (new_distance, neighbor.name))
+                move_turns = self.get_move_turns(neighbor)
+                new_total_turns = distance[current_zone] + move_turns
+                if new_total_turns < distance[neighbor.name]:
+                    distance[neighbor.name] = new_total_turns
+                    came_from[neighbor.name] = current_zone
+                    heapq.heappush(queue, (new_total_turns, neighbor.name))
         return None
 
     def rebuild_path(self, previous):
@@ -87,6 +90,8 @@ class Pathfinder():
         name = self.end.name
         while name is not None:
             path.append(self.zones[name])
-            name = previous[name]
+            name = came_from[name]
         path.reverse()
         return path
+
+
