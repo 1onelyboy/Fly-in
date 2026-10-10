@@ -13,7 +13,6 @@ class Pathfinder():
         return 1
 
     def shortest_path(self):
-        # 1. The table: every zone starts at infinity, start at 0
         distance = {}
         previous = {}
         for name in self.zones:
@@ -24,17 +23,20 @@ class Pathfinder():
         queue = [(0, self.start.name)]
 
         while queue:
-            _, current = heapq.heappop(queue)
-            if current == self.end.name:
+            _, current_zone = heapq.heappop(queue)
+            if current_zone == self.end.name:
                 return self.rebuild_path(previous)
-            visited.add(current)
-            for neighbor, connection in self.zones[current].links:
-                if neighbor.name in visited or neighbor.zone_type == "blocked":
+            visited.add(current_zone)
+            for neighbor, connection in self.zones[current_zone].links:
+                if neighbor.zone_type == "blocked":
                     continue
-                new_distance = distance[current] + self.move_cost(neighbor)
+                if neighbor.name in visited:
+                    continue
+                cost = self.move_cost(neighbor)
+                new_distance = distance[current_zone] + cost
                 if new_distance < distance[neighbor.name]:
                     distance[neighbor.name] = new_distance
-                    previous[neighbor.name] = current
+                    previous[neighbor.name] = current_zone
                     heapq.heappush(queue, (new_distance, neighbor.name))
         return None
 
