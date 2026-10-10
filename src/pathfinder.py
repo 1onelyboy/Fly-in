@@ -1,18 +1,51 @@
+"""Find the shortest path for one drone with Dijkstra's algorithm."""
+
 import heapq
 
 
 class Pathfinder():
+    """Find the cheapest path from the start zone to the end zone.
+
+    The cost of a move is the number of turns needed to enter the next
+    zone: 1 for normal and priority zones, 2 for restricted zones.
+    Blocked zones are never entered.
+    """
+
     def __init__(self, parser):
+        """Take the map from a parser that already read the file.
+
+        Args:
+            parser: A MapParser after read_map(). Its zones, start zone
+                and end zone are used.
+        """
         self.zones = parser.zones
         self.start = parser.start
         self.end = parser.end
 
     def move_cost(self, zone):
+        """Return how many turns it takes to enter a zone.
+
+        Args:
+            zone: The zone the drone moves into.
+
+        Returns:
+            2 for a restricted zone, 1 for any other zone.
+        """
         if zone.zone_type == "restricted":
             return 2
         return 1
 
     def shortest_path(self):
+        """Find the cheapest path with Dijkstra's algorithm.
+
+        Every zone starts at an infinite distance, except the start
+        zone (0). Each round takes the closest zone from the queue,
+        marks it as visited and updates the distance of its neighbors.
+
+        Returns:
+            The list of zones from start to end, or None if the end
+            zone cannot be reached.
+        """
         distance = {}
         previous = {}
         for name in self.zones:
@@ -41,6 +74,15 @@ class Pathfinder():
         return None
 
     def rebuild_path(self, previous):
+        """Build the path by following "previous" back from the end zone.
+
+        Args:
+            previous: For each zone name, the name of the zone it was
+                reached from (None for the start zone).
+
+        Returns:
+            The list of zones from start to end.
+        """
         path = []
         name = self.end.name
         while name is not None:
