@@ -24,33 +24,25 @@ class Pathfinder():
         queue = [(0, self.start.name)]
 
         while queue:
-            # 2. Take the smallest from the to-do list
             _, current = heapq.heappop(queue)
-            if current in visited:
-                continue
-            # 3. We reached the goal: done
             if current == self.end.name:
                 return self.rebuild_path(previous)
-            # 4. Cross it out
             visited.add(current)
-            # 5. Update its unvisited neighbors
             for neighbor, connection in self.zones[current].links:
-                if neighbor.name in visited:
-                    continue
-                if neighbor.zone_type == "blocked":
+                if neighbor.name in visited or neighbor.zone_type == "blocked":
                     continue
                 new_distance = distance[current] + self.move_cost(neighbor)
                 if new_distance < distance[neighbor.name]:
                     distance[neighbor.name] = new_distance
                     previous[neighbor.name] = current
                     heapq.heappush(queue, (new_distance, neighbor.name))
-        # 6. The to-do list is empty: the goal can't be reached
         return None
 
     def rebuild_path(self, previous):
-        # 7. Follow "previous" back from the goal, then reverse
-        path = [self.end]
-        while previous[path[-1].name] is not None:
-            path.append(self.zones[previous[path[-1].name]])
+        path = []
+        name = self.end.name
+        while name is not None:
+            path.append(self.zones[name])
+            name = previous[name]
         path.reverse()
         return path
