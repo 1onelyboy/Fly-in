@@ -1,5 +1,5 @@
 # start --2--> slow_path1 --1--> slow_path2 --1--\
-                                                # > merge_point --1--> goal
+#                                                 > merge_point --1--> goal
 # start --1--> fast_junction --1--> fast_path --1/
 """Find the shortest path for one drone with Dijkstra's algorithm."""
 
@@ -43,7 +43,7 @@ class Pathfinder():
 
         Every zone starts at an infinite distance, except the start
         zone (0). Each round takes the closest zone from the queue,
-        marks it as visited and updates the distance of its neighbors.
+        marks it as processed and updates the distance of its neighbors.
 
         Returns:
             The list of zones from start to end, or None if the end
@@ -76,11 +76,11 @@ class Pathfinder():
                     heapq.heappush(queue, (new_total_turns, neighbor.name))
         return None
 
-    def rebuild_path(self, previous):
-        """Build the path by following "previous" back from the end zone.
+    def rebuild_path(self, came_from):
+        """Build the path by following "came_from" back from the end zone.
 
         Args:
-            previous: For each zone name, the name of the zone it was
+            came_from: For each zone name, the name of the zone it was
                 reached from (None for the start zone).
 
         Returns:
