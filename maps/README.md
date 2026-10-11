@@ -4,7 +4,7 @@ This collection contains carefully crafted maps designed to test different aspec
 
 ## Map Categories
 
-### 🟢 Eawsy Maps
+### 🟢 Easy Maps
 **Target**: Beginners, basic algorithm testing
 - `01_linear_path.txt` - Simple linear progression (2 drones)
 - `02_simple_fork.txt` - Basic path splitting (4 drones)  
