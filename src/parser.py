@@ -1,10 +1,25 @@
+"""Read a Fly-in map file and turn it into zones and connections."""
+
+
 class ParseError(Exception):
-    pass
+    """Error in the map file. The message gives the line and the cause."""
 
 
 class Zone():
+    """A zone of the map, where drones can stop."""
+
     def __init__(self, name, x, y, zone_type="normal",
                  color=None, max_drones=1):
+        """Create a zone with no links yet.
+
+        Args:
+            name: The zone name (no dash and no space).
+            x: The x coordinate.
+            y: The y coordinate.
+            zone_type: "normal", "blocked", "restricted" or "priority".
+            color: The color name from the map file, or None.
+            max_drones: How many drones the zone can hold at the same time.
+        """
         self.name = name
         self.x = x
         self.y = y
@@ -13,18 +28,50 @@ class Zone():
         self.max_drones = max_drones
         self.links = []
 
+    def get_connection_to(self, other_zone):
+        """Return the connection between this zone and other_zone.
+
+        Args:
+            other_zone: A neighbor of this zone.
+
+        Returns:
+            The Connection that links the two zones, or None.
+        """
+        for neighbor, connection in self.links:
+            if neighbor is other_zone:
+                return connection
+        return None
+
 
 class Connection():
+    """A two-way link between two zones."""
+
     def __init__(self, zone1, zone2, max_link_capacity=1):
+        """Create a connection and add it to the links of both zones.
+
+        Args:
+            zone1: The first zone, as written in the map file.
+            zone2: The second zone.
+            max_link_capacity: How many drones can use the connection
+                in the same turn.
+        """
         self.zone1 = zone1
         self.zone2 = zone2
         self.max_link_capacity = max_link_capacity
+        self.name = f"{zone1.name}-{zone2.name}"
         zone1.links.append((zone2, self))
         zone2.links.append((zone1, self))
 
 
 class MapParser():
+    """Read a map file and keep its drones, zones and connections."""
+
     def __init__(self, file_path):
+        """Prepare an empty parser for one map file.
+
+        Args:
+            file_path: The path of the map file.
+        """
         self.file_path = file_path
         self.line_number = 0
         self.nb_drones = None
@@ -34,10 +81,28 @@ class MapParser():
         self.connections = []
 
     def error(self, message):
+        """Stop the parsing with a message that shows the current line.
+
+        Args:
+            message: What is wrong with the line.
+
+        Raises:
+            ParseError: Always.
+        """
         raise ParseError(f"Error on line {self.line_number}: {message}")
 
     def read_map(self):
+        """Read the map file line by line and fill the parser.
 
+        Each line is cut at the first ':' into a key and a value. The key
+        says what the line is: nb_drones, a zone or a connection. Empty
+        lines and comments (#) are skipped.
+
+        Raises:
+            ParseError: If a line is wrong, or if nb_drones, the start
+                zone or the end zone is missing.
+            OSError: If the file cannot be opened.
+        """
         with open(self.file_path) as f:
             for nb, line in enumerate(f, start=1):
                 self.line_number = nb
@@ -79,6 +144,15 @@ class MapParser():
             raise ParseError("Error: the map has no end_hub")
 
     def cut_metadata(self, value):
+        """Split a value into its main part and its [...] block.
+
+        Args:
+            value: The text after the key, like "roof1 3 4 [color=red]".
+
+        Returns:
+            A tuple (main, settings), like ("roof1 3 4 ", "color=red").
+            settings is "" when there is no [...] block.
+        """
         main, bracket, settings = value.partition("[")
         if "]" in main:
             self.error("found ']' without '['")
@@ -91,6 +165,17 @@ class MapParser():
         return main, settings
 
     def parse_settings(self, settings, allowed):
+        """Read the key=value items of a [...] block.
+
+        Args:
+            settings: The text inside the brackets, like
+                "zone=priority color=blue".
+            allowed: The keys that are allowed on this kind of line.
+
+        Returns:
+            A dict like {"zone": "priority", "color": "blue"}.
+            The values are strings.
+        """
         options = {}
         for item in settings.split():
             key, sign, value = item.partition("=")
@@ -105,6 +190,16 @@ class MapParser():
         return options
 
     def parse_zone(self, value, key):
+        """Create a Zone from a zone line.
+
+        Args:
+            value: The text after the key, like
+                "roof1 3 4 [zone=restricted color=red]".
+            key: "hub", "start_hub" or "end_hub".
+
+        Returns:
+            The new Zone. The start and end zones can hold all drones.
+        """
         main, settings = self.cut_metadata(value)
         parts = main.split()
         if len(parts) != 3:
@@ -134,6 +229,15 @@ class MapParser():
                     max_drones)
 
     def parse_connection(self, value):
+        """Create a Connection from a connection line.
+
+        Args:
+            value: The text after the key, like
+                "corridorA-tunnelB [max_link_capacity=2]".
+
+        Returns:
+            The new Connection between the two zones.
+        """
         main, settings = self.cut_metadata(value)
         parts = main.split()
         link = main.strip()
@@ -159,12 +263,31 @@ class MapParser():
         return Connection(zone1, zone2, capacity)
 
     def to_int(self, value, name):
+        """Turn a text into an integer.
+
+        Args:
+            value: The text to convert, like "3".
+            name: What the value is (like "x"), for the error message.
+
+        Returns:
+            The integer.
+        """
         try:
             return int(value)
         except ValueError:
             self.error(f"{name} must be an integer, got '{value}'")
 
     def to_positive_int(self, value, name):
+        """Turn a text into an integer bigger than 0.
+
+        Args:
+            value: The text to convert, like "2".
+            name: What the value is (like "max_drones"), for the error
+                message.
+
+        Returns:
+            The integer.
+        """
         number = self.to_int(value, name)
         if number <= 0:
             self.error(f"{name} must be positive, got '{value}'")
