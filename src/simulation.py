@@ -14,6 +14,23 @@ class Drone():
         self.drone_id = drone_id
         self.position_at_turn = [start_zone]
 
+    def follow_path(self, path, wait_turns):
+        """Wait in the start zone, then move along the path.
+
+        Args:
+            path: The zones from start to end (from shortest_path()).
+            wait_turns: How many turns to wait in the start zone first.
+        """
+        for _ in range(wait_turns):
+            self.position_at_turn.append(path[0])
+        for index in range(1, len(path)):
+            previous_zone = path[index - 1]
+            next_zone = path[index]
+            if next_zone.zone_type == "restricted":
+                connection = previous_zone.get_connection_to(next_zone)
+                self.position_at_turn.append(connection)
+            self.position_at_turn.append(next_zone)
+
 
 class Simulation():
     """Print the moves of all drones, one line per turn."""
