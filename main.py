@@ -37,6 +37,8 @@ def main():
         drone.follow_path(path, (drone_id - 1) * departure_gap)
         drones.append(drone)
 
+    for drone in drones:
+        print(drone.drone_id, [place.name for place in drone.position_at_turn])
     Simulation(drones).run()
 
 
