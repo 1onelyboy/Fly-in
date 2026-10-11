@@ -2,7 +2,7 @@ import sys
 
 from src.parser import MapParser, ParseError
 from src.pathfinder import Pathfinder
-from pathlib import Path
+from src.simulation import Drone, Simulation
 
 
 def main():
@@ -22,8 +22,22 @@ def main():
 
 
     path = Pathfinder(parser).shortest_path()
+    if path is None:
+        print(f"Error: no path from '{parser.start.name}' "
+              f"to '{parser.end.name}'")
+        sys.exit(1)
 
-    print([zone.name for zone in path])
+    departure_gap = 1
+    for zone in path:
+        if zone.zone_type == "restricted":
+            departure_gap = 2
+    drones = []
+    for drone_id in range(1, parser.nb_drones + 1):
+        drone = Drone(drone_id, parser.start)
+        drone.follow_path(path, (drone_id - 1) * departure_gap)
+        drones.append(drone)
+
+    Simulation(drones).run()
 
 
 if __name__ == "__main__":
