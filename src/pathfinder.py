@@ -24,6 +24,7 @@ class Pathfinder():
         self.zones = parser.zones
         self.start = parser.start
         self.end = parser.end
+        self.closed = set()
 
     def get_move_turns(self, zone):
         """Return how many turns it takes to enter a zone.
@@ -68,6 +69,10 @@ class Pathfinder():
                     continue
                 if neighbor.name in processed:
                     continue
+                if neighbor.name in self.closed:
+                    continue
+                if connection.name in self.closed:
+                    continue
                 move_turns = self.get_move_turns(neighbor)
                 new_total_turns = distance[current_zone] + move_turns
                 if new_total_turns < distance[neighbor.name]:
@@ -93,5 +98,3 @@ class Pathfinder():
             name = came_from[name]
         path.reverse()
         return path
-
-

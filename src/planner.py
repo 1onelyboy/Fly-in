@@ -154,7 +154,7 @@ class Planner():
             The list of drones, each with its position_at_turn filled.
         """
         self.roads = self.find_roads()
-        drones = [
+        drones = []
         earliest_arrival = 0
         for drone_id in range(1, self.parser.nb_drones + 1):
             drone = self.plan_drone(drone_id, earliest_arrival)
@@ -162,4 +162,3 @@ class Planner():
             drones.append(drone)
             earliest_arrival = len(drone.position_at_turn) - 1
         return drones
-
