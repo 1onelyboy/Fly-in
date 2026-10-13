@@ -2,7 +2,8 @@ import sys
 
 from src.parser import MapParser, ParseError
 from src.pathfinder import Pathfinder
-from src.simulation import Drone, Simulation
+from src.planner import Planner
+from src.simulation import Simulation
 
 
 def main():
@@ -20,27 +21,26 @@ def main():
         print(f"Error: cannot open the map file: {error}")
         sys.exit(1)
 
-
     path = Pathfinder(parser).shortest_path()
     if path is None:
         print(f"Error: no path from '{parser.start.name}' "
               f"to '{parser.end.name}'")
         sys.exit(1)
 
-    departure_gap = 1
-    for zone in path:
-        if zone.zone_type == "restricted":
-            departure_gap = 2
-    drones = []
-    for drone_id in range(1, parser.nb_drones + 1):
-        drone = Drone(drone_id, parser.start)
-        drone.follow_path(path, (drone_id - 1) * departure_gap)
-        drones.append(drone)
+    # 3. Plan: each drone waits, then follows the best free road
+    drones = Planner(parser).plan_all_drones()
 
-    for drone in drones:
-        print(drone.drone_id, [place.name for place in drone.position_at_turn])
+    # 4. Simulation: print the moves, one line per turn
     Simulation(drones).run()
 
 
 if __name__ == "__main__":
-    main()
+    try:
+        main()
+        sys.exit(0)
+    except KeyboardInterrupt:
+        print(" interrupted by user", file=sys.stderr)
+        sys.exit(1)
+    except Exception as e:
+        print(f"unexpected error: {e}", file=sys.stderr)
+        sys.exit(1)
