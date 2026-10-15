@@ -126,7 +126,7 @@ class Planner():
         """Find the earliest arrival that fits in the booking table.
 
         Tries arrival turns one by one. For each road, the drone waits
-        (arrival - road turns) turns at the start, then follows the road.
+        (arrival - road turns) turns at the start, then folljows the road.
 
         Args:
             drone_id: The drone's number.
