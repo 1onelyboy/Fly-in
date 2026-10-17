@@ -117,9 +117,9 @@ class Planner:
                 turn,
             )
 
-    def plan_drone(self, drone_id, earliest_arrival):
+    def plan_drone(self, drone_id, first_possible_finish_turn):
         """Find the first valid timeline for one drone."""
-        arrival_turn = earliest_arrival
+        arrival_turn = first_possible_finish_turn
 
         while True:
             for road in self.roads:
@@ -142,12 +142,12 @@ class Planner:
         self.roads = self.find_roads()
 
         planned_drones = []
-        earliest_arrival = 0
+        first_possible_finish_turn = 0
 
         for drone_id in range(1, self.parser.nb_drones + 1):
-            drone = self.plan_drone(drone_id, earliest_arrival)
+            drone = self.plan_drone(drone_id, first_possible_finish_turn)
             self.book(drone.position_at_turn)
             planned_drones.append(drone)
-            earliest_arrival = len(drone.position_at_turn) - 1
+            first_possible_finish_turn = len(drone.position_at_turn) - 1
 
         return planned_drones
