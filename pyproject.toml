@@ -4,7 +4,9 @@ version = "0.1.0"
 description = "Route a fleet of drones through connected zones in the fewest turns."
 readme = "README.md"
 requires-python = ">=3.13"
-dependencies = []
+dependencies = [
+    "pygame>=2.6.1",
+]
 
 [dependency-groups]
 dev = [
