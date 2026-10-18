@@ -4,11 +4,12 @@ from src.parser import MapParser, ParseError
 from src.pathfinder import Pathfinder
 from src.planner import Planner
 from src.simulation import Simulation
+from src.visualizer import Visualizer
 
 
-def main():
+def main() -> None:
     if len(sys.argv) != 2:
-        print("Usage: python3 main.py <map_file>")
+        print("Usage: uv run python main.py <map_file>")
         sys.exit(1)
 
     parser = MapParser(sys.argv[1])
@@ -21,17 +22,18 @@ def main():
         print(f"Error: cannot open the map file: {error}")
         sys.exit(1)
 
-    path = Pathfinder(parser).shortest_path()
-    if path is None:
-        print(f"Error: no path from '{parser.start.name}' "
-              f"to '{parser.end.name}'")
+    pathfinder = Pathfinder(parser)
+    if pathfinder.shortest_path() is None:
+        print(f"Error: no path from '{pathfinder.start.name}' "
+              f"to '{pathfinder.end.name}'")
         sys.exit(1)
 
-    # 3. Plan: each drone waits, then follows the best free road
     drones = Planner(parser).plan_all_drones()
 
-    # 4. Simulation: print the moves, one line per turn
-    Simulation(drones).run()
+    simulation = Simulation(drones)
+    simulation.run()
+
+    Visualizer(parser, simulation).run()
 
 
 if __name__ == "__main__":
