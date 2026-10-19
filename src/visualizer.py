@@ -27,8 +27,6 @@ import pygame
 from src.parser import Connection, MapParser, Zone
 from src.simulation import Drone, Simulation
 
-import os
-os.environ["PYGAME_HIDE_SUPPORT_PROMPT"] = "1"
 
 START_WIDTH = 1200
 START_HEIGHT = 720
