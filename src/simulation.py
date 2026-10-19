@@ -1,82 +1,70 @@
 """Play the drones' moves turn by turn and print the output lines."""
 
+from src.parser import Connection, Zone
 
-class Drone():
-    """One drone, and where it is at each turn."""
 
-    def __init__(self, drone_id, start_zone):
-        """Create a drone that is in the start zone at turn 0.
+class Drone:
+    """Store one drone and its position at each turn."""
 
-        Args:
-            drone_id: The drone's number (1, 2, 3...), printed as D1, D2...
-            start_zone: The zone where every drone begins.
-        """
-        self.drone_id = drone_id
-        self.position_at_turn = [start_zone]
+    def __init__(self, drone_id: int, start_zone: Zone) -> None:
+        """Create a drone at the start zone."""
+        self.drone_id: int = drone_id
+        self.position_at_turn: list[Zone | Connection] = [start_zone]
 
-    def follow_path(self, path, wait_turns):
-        """Wait in the start zone, then move along the path.
-
-        Args:
-            path: The zones from start to end (from shortest_path()).
-            wait_turns: How many turns to wait in the start zone first.
-        """
+    def follow_path(self, path: list[Zone], wait_turns: int) -> None:
+        """Wait at the start, then follow the given path."""
         for _ in range(wait_turns):
             self.position_at_turn.append(path[0])
+
         for index in range(1, len(path)):
             previous_zone = path[index - 1]
             next_zone = path[index]
+
             if next_zone.zone_type == "restricted":
                 connection = previous_zone.get_connection_to(next_zone)
-                self.position_at_turn.append(connection)
+
+                if connection is not None:
+                    self.position_at_turn.append(connection)
+
             self.position_at_turn.append(next_zone)
 
 
-class Simulation():
-    """Print the moves of all drones, one line per turn."""
+class Simulation:
+    """Play and print all drone movements turn by turn."""
 
-    def __init__(self, drones):
-        """Keep the list of drones to play.
+    def __init__(self, drones: list[Drone]) -> None:
+        """Store the drones used in the simulation."""
+        self.drones: list[Drone] = drones
 
-        Args:
-            drones: The drones, each with its position_at_turn list.
-        """
-        self.drones = drones
-
-    def get_last_turn(self):
-        """Return the turn when the last drone arrives.
-
-        Returns:
-            The biggest arrival turn of all drones.
-        """
+    def get_last_turn(self) -> int:
+        """Return the turn when the last drone arrives."""
         last_turn = 0
+
         for drone in self.drones:
             arrival_turn = len(drone.position_at_turn) - 1
             last_turn = max(last_turn, arrival_turn)
+
         return last_turn
 
-    def get_moves_at_turn(self, turn):
-        """Return the moves of one turn.
+    def get_moves_at_turn(self, turn: int) -> list[str]:
+        """Return all drone moves for one turn."""
+        moves: list[str] = []
 
-        Args:
-            turn: The turn number (1 or more).
-
-        Returns:
-            A list like ["D1-junction", "D2-junction"]. Drones that
-            wait or have already arrived are not in the list.
-        """
-        moves = []
         for drone in self.drones:
             if turn >= len(drone.position_at_turn):
                 continue
+
             new_position = drone.position_at_turn[turn]
             old_position = drone.position_at_turn[turn - 1]
+
             if new_position == old_position:
                 continue
+
             moves.append(f"D{drone.drone_id}-{new_position.name}")
+
         return moves
 
-    def run(self):
-        """Print one line per turn, from turn 1 to the last turn."""
+    def run(self) -> None:
+        """Print the simulation one turn at a time."""
         for turn in range(1, self.get_last_turn() + 1):
             print(" ".join(self.get_moves_at_turn(turn)))
