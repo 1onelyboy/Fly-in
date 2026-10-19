@@ -1,4 +1,4 @@
-"""Play the drones' moves turn by turn and print the output lines."""
+"""Play the drones moves turn by turn and print the output lines."""
 
 from src.parser import Connection, Zone
 
